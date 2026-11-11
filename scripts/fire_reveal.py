@@ -1,14 +1,20 @@
-"""مونتاج "الصقر وحرف T يخرجون من النار": يستبدل الشعار في نهاية فيديو انفجار النار بصورة.
+"""مونتاج "الصقر وحرف T يخرجون من النار": بعد الانفجار تتحول خلفية الفيديو كاملة إلى عالم الصورة
+(نار وتوهج)، والصورة تظهر كاملة بدون قص.
 
 الاستخدام:
     python3 scripts/fire_reveal.py Raw/fire.mp4 Raw/falcon_T.jpg Exports/fire_falcon.mp4 [--preview t1,t2,...]
 
-الفكرة (الأزمنة بالثواني من الفيديو الأصلي 1280×720 / 60fps):
-  0 → 7.35      الأصل كما هو (خيوط النار، الدخان، الانفجار)
-  7.35 → 8.9    الصقر يكبر من 60% إلى 100% داخل النار، ونار الانفجار (بالتصوير البطيء) مدموجة فوقه وتخف
-  8.5 →         مكان الكلمة الأصلية يُستبدل بلوحة نظيفة (inpaint) فلا يظهر أي حرف
-  9.5           ضربة الصوت الأصلية = وميض توهج على الصقر
-  9.5 → النهاية  تقريب بطيء + توهج حلقة النار، واللقطة الأخيرة ممدودة EXTEND ثانية (ذهاب وإياب)
+الطبقات بعد الانفجار (الأزمنة بالثواني من الفيديو الأصلي 1280×720 / 60fps):
+  1) خلفية = نفس الصورة مكبّرة لتملأ الشاشة عرضاً، مموّهة ومتوهجة (أجنحتها الضبابية تكمل الأجنحة الحادة)
+  2) الصورة كاملة بارتفاع الشاشة في المنتصف، حوافها الجانبية تذوب في الخلفية
+  3) نار متحركة من لقطات الانفجار نفسها (ذهاب وإياب، بدون أي حرف من الكلمة الأصلية) أقوى على الأطراف
+  4) شرر يتطاير للأعلى + وميض توهج على الضربة الصوتية
+
+  0 → 7.35      الأصل كما هو
+  7.35 → 7.85   أثناء وميض الانفجار تتحول الخلفية كاملة إلى خلفية الصورة
+  7.35 → 8.9    الصقر يكبر من 55% إلى 100% ونار الانفجار فوقه تخف تدريجياً (يخرج من النار)
+  9.5           ضربة الصوت الأصلية = وميض توهج
+  → النهاية     تقريب بطيء + نار وتوهج متحرك، ممدودة EXTEND ثانية
 """
 import subprocess
 import sys
@@ -19,9 +25,7 @@ import numpy as np
 W, H, FPS = 1280, 720, 60
 T_IN, T_FULL, T_HIT = 7.35, 8.9, 9.5
 EXTEND = 2.5
-WORD = (430, 200, 855, 476)          # x0,y0,x1,y1 منطقة الكلمة الأصلية
-CENTER = (640, 318)                   # مكان مركز الصقر في الفيديو
-SCALE = 0.55                          # حجم الصورة النهائي بالنسبة لأصلها
+FIRE_LOOP = (7.55, 8.45)    # مقطع نار الانفجار المستخدم كنار متحركة (قبل تشكّل أي حرف)
 
 
 def read_frames(src):
@@ -36,34 +40,57 @@ def read_frames(src):
     return frames
 
 
-def falcon_asset(path):
+def load_image(path):
     img = cv2.imread(path).astype(np.float32)
     h, w = img.shape[:2]
-    img[h - 80:, w - 130:] = 0                                     # إزالة "#11"
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-    # قناع دائري ناعم حول حلقة النار
-    r = np.hypot(xx - 520, yy - 690)
-    radial = np.clip((600 - r) / 160, 0, 1)
-    # تلاشي ناعم عند حواف الصورة (الجناحان مقصوصان في الأصل)
-    edge = np.clip(np.minimum(xx, w - 1 - xx) / 110, 0, 1) * np.clip(np.minimum(yy, h - 1 - yy) / 110, 0, 1)
-    # قلب معتم صغير لجسم الصقر وساق T فقط (تفاصيلها الداكنة تبقى ظاهرة)
-    core = np.clip((1.0 - np.hypot((xx - 520) / 170, (yy - 720) / 400)) / 0.15, 0, 1)
-    lum = img.max(2)
-    # الخلفية السوداء داخل الحلقة تصير شفافة فيظهر دخان الفيديو خلفها
-    alpha = radial * edge * np.maximum(core, np.clip((lum - 22) / 45, 0, 1) ** 0.8)
-    # الأجزاء المضيئة (النار والذهب) لتوهج الحلقة
-    bright = np.clip((lum - 150) / 105, 0, 1)
-    return img, alpha, bright
+    # إزالة "#11": نملأ الزاوية من المنطقة المجاورة بدل اللون الأسود
+    m = np.zeros((h, w), np.uint8)
+    m[h - 70:h - 5, w - 110:w - 8] = 255
+    img = cv2.inpaint(img.astype(np.uint8), m, 7, cv2.INPAINT_TELEA).astype(np.float32)
+    return img
 
 
-def clean_plate(frame):
-    m = np.zeros((H, W), np.uint8)
-    x0, y0, x1, y1 = WORD
-    m[y0:y1, x0:x1] = 255
-    plate = cv2.inpaint(frame, m, 9, cv2.INPAINT_TELEA)
-    plate = (cv2.GaussianBlur(plate, (0, 0), 6) * 0.5 + plate * 0.5) * 0.72  # أغمق قليلاً ليبرز الصقر
-    feather = cv2.GaussianBlur(m.astype(np.float32) / 255, (0, 0), 14)[..., None]
-    return plate.astype(np.float32), feather
+def background(img):
+    """خلفية تملأ الشاشة: الصورة نفسها مكبّرة للعرض، مموّهة، متوهجة."""
+    h, w = img.shape[:2]
+    s = W / w * 1.08
+    big = cv2.resize(img, None, fx=s, fy=s, interpolation=cv2.INTER_LINEAR)
+    cy = int(690 * s)                       # مركز حلقة النار
+    y0 = max(0, min(big.shape[0] - H, cy - H // 2))
+    x0 = (big.shape[1] - W) // 2
+    big = big[y0:y0 + H, x0:x0 + W]
+    blur = cv2.GaussianBlur(big, (0, 0), 12)
+    glow = cv2.GaussianBlur(big, (0, 0), 45)
+    # داكن مثل خلفية الصورة: النار تبقى نار والأسود يبقى أسود، مع توهج خفيف
+    bg = blur * 0.62 + glow * 0.30
+    bg = 255 * (bg / 255) ** 1.25
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    vig = 1.05 - 0.6 * np.clip(np.hypot((xx - W / 2) / (W * 0.6), (yy - H / 2) / (H * 0.8)), 0, 1) ** 1.5
+    return np.clip(bg * vig[..., None], 0, 255)
+
+
+def foreground(img, scale):
+    """الصورة كاملة بارتفاع الشاشة × scale، بحواف جانبية ناعمة."""
+    h, w = img.shape[:2]
+    s = H / h * scale
+    fg = cv2.resize(img, None, fx=s, fy=s, interpolation=cv2.INTER_AREA)
+    fh, fw = fg.shape[:2]
+    yy, xx = np.mgrid[0:fh, 0:fw].astype(np.float32)
+    fx = max(8.0, 0.2 * fw)
+    fy = max(4.0, 0.05 * fh)
+    a = np.clip(np.minimum(xx, fw - 1 - xx) / fx, 0, 1) * np.clip(np.minimum(yy, fh - 1 - yy) / fy, 0, 1)
+    a = a ** 1.4
+    L = np.zeros((H, W, 3), np.float32)
+    A = np.zeros((H, W), np.float32)
+    ox, oy = (W - fw) // 2, (H - fh) // 2
+    x0, y0, x1, y1 = max(ox, 0), max(oy, 0), min(ox + fw, W), min(oy + fh, H)
+    L[y0:y1, x0:x1] = fg[y0 - oy:y1 - oy, x0 - ox:x1 - ox]
+    A[y0:y1, x0:x1] = a[y0 - oy:y1 - oy, x0 - ox:x1 - ox]
+    return L, A
+
+
+def screen(a, b):
+    return 255 - (255 - a) * (255 - b) / 255
 
 
 def ease_out(x):
@@ -71,78 +98,87 @@ def ease_out(x):
     return 1 - (1 - x) ** 3
 
 
-def place(img, alpha, bright, scale):
-    s = SCALE * scale
-    im = cv2.resize(img, None, fx=s, fy=s, interpolation=cv2.INTER_AREA)
-    a = cv2.resize(alpha, None, fx=s, fy=s, interpolation=cv2.INTER_AREA)
-    b = cv2.resize(bright, None, fx=s, fy=s, interpolation=cv2.INTER_AREA)
-    # نقطة الارتكاز في الصورة الأصلية (مركز الصقر/T) ← CENTER
-    ax, ay = 520 * s, 660 * s
-    ox, oy = int(round(CENTER[0] - ax)), int(round(CENTER[1] - ay))
-    L = np.zeros((H, W, 3), np.float32); A = np.zeros((H, W), np.float32); B = np.zeros((H, W), np.float32)
-    x0, y0 = max(ox, 0), max(oy, 0)
-    x1, y1 = min(ox + im.shape[1], W), min(oy + im.shape[0], H)
-    sx0, sy0 = x0 - ox, y0 - oy
-    L[y0:y1, x0:x1] = im[sy0:sy0 + y1 - y0, sx0:sx0 + x1 - x0]
-    A[y0:y1, x0:x1] = a[sy0:sy0 + y1 - y0, sx0:sx0 + x1 - x0]
-    B[y0:y1, x0:x1] = b[sy0:sy0 + y1 - y0, sx0:sx0 + x1 - x0]
-    return L, A, B
+class Sparks:
+    """شرر صغير يصعد ويتلاشى."""
+
+    def __init__(self, n=140, seed=3):
+        r = np.random.default_rng(seed)
+        self.x = r.uniform(0, W, n)
+        self.y0 = r.uniform(0, H + 200, n)
+        self.v = r.uniform(40, 170, n)
+        self.sway = r.uniform(5, 30, n)
+        self.ph = r.uniform(0, 6.28, n)
+        self.size = r.uniform(1.0, 2.6, n)
+        self.b = r.uniform(0.45, 1.0, n)
+
+    def layer(self, t):
+        lay = np.zeros((H, W, 3), np.float32)
+        y = (self.y0 - self.v * t) % (H + 200) - 100
+        x = self.x + self.sway * np.sin(t * 1.7 + self.ph)
+        fade = np.clip(y / H, 0, 1) ** 0.6
+        for xi, yi, si, bi, fi in zip(x, y, self.size, self.b, fade):
+            if 0 <= yi < H:
+                c = 255 * bi * fi
+                cv2.circle(lay, (int(xi), int(yi)), int(round(si)), (c * 0.35, c * 0.75, c), -1, cv2.LINE_AA)
+        return cv2.GaussianBlur(lay, (0, 0), 1.6) * 1.6
 
 
-def screen(a, b):
-    return 255 - (255 - a) * (255 - b) / 255
-
-
-def compose(t, frames, n_orig, plate, feather, asset, rng):
-    img, alpha, bright = asset
-    # 1) الخلفية: الأصل، أو ذهاب وإياب على آخر ثانية للتمديد
-    i = int(round(t * FPS))
-    if i >= n_orig:
-        k = i - n_orig
-        loop = 20  # آخر ثلث ثانية فقط: وهج الأفق ثابت فيه
-        ph = k % (2 * loop)
-        i = n_orig - 1 - (ph if ph < loop else 2 * loop - ph)
-    base = frames[min(i, n_orig - 1)].astype(np.float32)
+def compose(t, frames, n, bg, img, sparks, side):
+    i = min(int(round(t * FPS)), n - 1)
+    orig = frames[i].astype(np.float32)
     if t < T_IN:
-        return base
-    # 2) إخفاء الكلمة الأصلية
-    wgt = np.clip((t - 8.45) / 0.3, 0, 1)
-    if wgt > 0:
-        base = base * (1 - feather * wgt) + plate * feather * wgt
-    # 3) الصقر: يكبر من 60% إلى 100% ثم تقريب بطيء جداً
+        return orig
+    # 1) الخلفية: تتحول من الفيديو إلى عالم الصورة أثناء وميض الانفجار، مع تقريب بطيء وتذبذب توهج
+    m = ease_out((t - T_IN) / 0.5)
+    zoom = 1 + 0.03 * max(0.0, t - T_IN) / 5.7
+    b = cv2.warpAffine(bg, cv2.getRotationMatrix2D((W / 2, H / 2), 0, zoom), (W, H),
+                       borderMode=cv2.BORDER_REFLECT)
+    flick = 1 + 0.07 * np.sin(t * 7.3) + 0.05 * np.sin(t * 17.9 + 0.7)
+    out = orig * (1 - m) + np.clip(b * flick, 0, 255) * m
+    # 2) نار متحركة من لقطات الانفجار (ذهاب وإياب) — أقوى على الأطراف وأخف خلف الصقر
+    a0, a1 = int(FIRE_LOOP[0] * FPS), int(FIRE_LOOP[1] * FPS)
+    span = a1 - a0
+    k = int((t - T_IN) * FPS * 0.6) % (2 * span)
+    fi = a0 + (k if k < span else 2 * span - k)
+    fire = frames[fi].astype(np.float32)
+    fire *= np.clip((fire.max(2) - 110) / 100, 0, 1)[..., None]   # اللهب فقط، بدون الدخان
+    fire *= np.array([0.55, 0.85, 1.0], np.float32)                 # تدفئة اللون (إزالة الأخضر)
+    w_fire = 0.30 + 0.70 * (1 - ease_out((t - T_IN) / 1.8))
+    out = screen(out, fire * (w_fire * side)[..., None])
+    # 3) الصقر والحرف: الصورة كاملة تكبر من 55% إلى 100% ثم تقريب بطيء جداً
     grow = ease_out((t - T_IN) / (T_FULL - T_IN))
-    scale = 0.6 + 0.4 * grow + 0.035 * max(0.0, t - T_HIT) / 3.5
-    L, A, B = place(img, alpha, bright, scale)
-    op = np.clip((t - T_IN) / 0.35, 0, 1)
-    # وميض عند الضربة + توهج متذبذب للحلقة
-    hit = np.exp(-((t - T_HIT) / 0.18) ** 2)
-    flick = 1 + 0.06 * np.sin(t * 9.1) + 0.04 * np.sin(t * 23.7 + 1.3) + 0.03 * rng.standard_normal()
-    gain = 1 + 0.45 * hit + (flick - 1) * B * (t > T_FULL)
-    L = np.clip(L * (gain if np.isscalar(gain) else gain[..., None]), 0, 255)
+    scale = 0.55 + 0.45 * grow + 0.03 * max(0.0, t - T_HIT) / 3.6
+    L, A = foreground(img, scale)
+    hit = np.exp(-((t - T_HIT) / 0.2) ** 2)
+    L = np.clip(L * (1 + 0.4 * hit), 0, 255)
+    op = np.clip((t - T_IN) / 0.4, 0, 1)
     A3 = (A * op)[..., None]
-    out = base * (1 - A3) + L * A3
-    # توهج (bloom) خفيف حول الأجزاء المضيئة
-    glow = cv2.GaussianBlur(L * (B * op)[..., None], (0, 0), 18) * (0.35 + 0.6 * hit)
+    out = out * (1 - A3) + L * A3
+    # 4) نار الانفجار الكاملة فوق الصقر في البداية ثم تخف (يخرج من النار)
+    over = (1 - ease_out((t - T_IN) / (T_FULL + 0.3 - T_IN))) ** 1.4
+    if over > 0.01:
+        ft = T_IN + (t - T_IN) * 0.6
+        out = screen(out, frames[min(int(round(ft * FPS)), n - 1)].astype(np.float32) * over)
+    # 5) توهج + شرر
+    bright = np.clip((out.max(2) - 170) / 85, 0, 1)[..., None]
+    glow = cv2.GaussianBlur(out * bright, (0, 0), 20) * (0.25 + 0.5 * hit)
     out = screen(out, np.clip(glow, 0, 255))
-    # 4) نار الانفجار بالتصوير البطيء فوق الصقر وتخف تدريجياً (يخرج من النار)
-    if t < T_FULL + 0.35:
-        ft = T_IN + (t - T_IN) * 0.72
-        fire = frames[min(int(round(ft * FPS)), n_orig - 1)].astype(np.float32)
-        w_fire = (1 - ease_out((t - T_IN) / (T_FULL + 0.35 - T_IN))) ** 1.3
-        out = screen(out, fire * w_fire)
+    out = screen(out, np.clip(sparks.layer(t) * m, 0, 255))
     return np.clip(out, 0, 255)
 
 
 def main(src, img_path, dst, *rest):
     frames = read_frames(src)
     n = len(frames)
-    plate, feather = clean_plate(frames[-1])
-    asset = falcon_asset(img_path)
-    rng = np.random.default_rng(7)
+    img = load_image(img_path)
+    bg = background(img)
+    sparks = Sparks()
+    xx = np.arange(W, dtype=np.float32)
+    side = np.tile(0.35 + 0.65 * np.clip(np.abs(xx - W / 2) / (W * 0.32), 0, 1), (H, 1))
     total = n / FPS + EXTEND
     if rest and rest[0] == "--preview":
         for t in [float(x) for x in rest[1].split(",")]:
-            cv2.imwrite(f"{dst}_{t:.2f}.png", compose(t, frames, n, plate, feather, asset, rng).astype(np.uint8))
+            cv2.imwrite(f"{dst}_{t:.2f}.png", compose(t, frames, n, bg, img, sparks, side).astype(np.uint8))
         return
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24",
                             "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", src,
@@ -152,7 +188,7 @@ def main(src, img_path, dst, *rest):
                             "-crf", "14", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
                             "-movflags", "+faststart", dst], stdin=subprocess.PIPE)
     for k in range(int(round(total * FPS))):
-        enc.stdin.write(compose(k / FPS, frames, n, plate, feather, asset, rng).astype(np.uint8).tobytes())
+        enc.stdin.write(compose(k / FPS, frames, n, bg, img, sparks, side).astype(np.uint8).tobytes())
         if k % 120 == 0:
             print(f"{k / FPS:5.1f}s / {total:.1f}s", flush=True)
     enc.stdin.close()
