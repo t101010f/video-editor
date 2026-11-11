@@ -1,43 +1,50 @@
 {
-  "_note": "إعدادات الستايل التي تقرأها السكربتات. يحدّثها Claude عند تعلّم ستايل جديد أو عند طلب تعديل. الوصف المكتوب في STYLE.md",
-
+  "_note": "ستايل «متحدث + كابشن هادئ» (مأخوذ من فيديو مستشفى أندلسية). الافتراضي. الوصف في STYLE.md",
   "output": {
     "width": 1080,
     "height": 1920,
     "fps": 30,
     "crf": 20,
     "preset": "veryfast",
-    "loudness_lufs": -14
+    "loudness_lufs": -16
   },
-
   "cut": {
     "enabled": true,
     "silence_db": -35,
-    "min_silence_sec": 0.45,
-    "keep_padding_sec": 0.12
+    "min_silence_sec": 0.35,
+    "keep_padding_sec": 0.1,
+    "punch_in_zoom": 1.15
   },
-
   "captions": {
     "enabled": true,
     "language": "ar",
     "font": "Tajawal",
-    "font_weight": "ExtraBold",
-    "font_size": 82,
+    "font_weight": "Bold",
+    "font_size": 66,
     "words_per_line": 3,
-    "max_line_sec": 1.6,
-    "position_from_bottom": 520,
+    "max_line_sec": 1.8,
+    "position_from_bottom": 640,
     "primary_color": "#FFFFFF",
     "highlight_color": "#4C8DFF",
     "outline_color": "#000000",
-    "outline": 5,
-    "shadow": 2,
+    "outline": 1.5,
+    "shadow": 3,
     "pop_scale": 112,
     "pop_ms": 120,
-    "uppercase_latin": false
+    "uppercase_latin": false,
+    "mode": "phrase",
+    "keyword_color": "#E0313B",
+    "fade_ms": 80,
+    "box": false
   },
-
   "transcribe": {
     "model": "small",
     "beam_size": 5
+  },
+  "header": {
+    "text": "",
+    "alignment": 7,
+    "font_size": 40,
+    "margin_top": 120
   }
 }

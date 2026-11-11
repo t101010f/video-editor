@@ -1,0 +1,43 @@
+{
+  "_note": "إعدادات الستايل التي تقرأها السكربتات. يحدّثها Claude عند تعلّم ستايل جديد أو عند طلب تعديل. الوصف المكتوب في STYLE.md",
+
+  "output": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "crf": 20,
+    "preset": "veryfast",
+    "loudness_lufs": -14
+  },
+
+  "cut": {
+    "enabled": true,
+    "silence_db": -35,
+    "min_silence_sec": 0.45,
+    "keep_padding_sec": 0.12
+  },
+
+  "captions": {
+    "enabled": true,
+    "language": "ar",
+    "font": "Tajawal",
+    "font_weight": "ExtraBold",
+    "font_size": 82,
+    "words_per_line": 3,
+    "max_line_sec": 1.6,
+    "position_from_bottom": 520,
+    "primary_color": "#FFFFFF",
+    "highlight_color": "#4C8DFF",
+    "outline_color": "#000000",
+    "outline": 5,
+    "shadow": 2,
+    "pop_scale": 112,
+    "pop_ms": 120,
+    "uppercase_latin": false
+  },
+
+  "transcribe": {
+    "model": "small",
+    "beam_size": 5
+  }
+}

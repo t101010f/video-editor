@@ -1,0 +1,52 @@
+{
+  "_note": "ستايل «إنفوجرافيك + كابشن في مربع» (مأخوذ من فيديو الطبيب الكرتوني). الوصف في STYLE.md",
+  "output": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "crf": 20,
+    "preset": "veryfast",
+    "loudness_lufs": -16
+  },
+  "cut": {
+    "enabled": true,
+    "silence_db": -35,
+    "min_silence_sec": 0.35,
+    "keep_padding_sec": 0.1,
+    "punch_in_zoom": 1.0
+  },
+  "captions": {
+    "enabled": true,
+    "language": "ar",
+    "font": "Tajawal",
+    "font_weight": "Bold",
+    "font_size": 54,
+    "words_per_line": 5,
+    "max_line_sec": 2.4,
+    "position_from_bottom": 1000,
+    "primary_color": "#FFFFFF",
+    "highlight_color": "#4C8DFF",
+    "outline_color": "#000000",
+    "outline": 1,
+    "shadow": 0,
+    "pop_scale": 112,
+    "pop_ms": 120,
+    "uppercase_latin": false,
+    "mode": "phrase",
+    "keyword_color": "#FFC83D",
+    "fade_ms": 180,
+    "box": true,
+    "box_color": "#0E1E44",
+    "box_padding": 16
+  },
+  "transcribe": {
+    "model": "small",
+    "beam_size": 5
+  },
+  "header": {
+    "text": "",
+    "alignment": 8,
+    "font_size": 42,
+    "margin_top": 150
+  }
+}

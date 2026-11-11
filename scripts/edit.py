@@ -4,6 +4,7 @@
     python3 scripts/edit.py Raw/clip.mp4            # النتيجة في Exports/clip_edited.mp4
     python3 scripts/edit.py Raw/clip.mp4 --no-captions
     python3 scripts/edit.py Raw/clip.mp4 --no-cut
+    python3 scripts/edit.py Raw/clip.mp4 --style styles/infographic.json
 """
 import argparse
 import json

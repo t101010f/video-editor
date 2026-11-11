@@ -13,8 +13,9 @@ description: مونتاج فيديو خام بستايل ثامر (قص الصم
    python3 scripts/edit.py Raw/<name>.mp4
    ```
    - `--no-cut` إذا لا يريد قص الصمت. `--no-captions` بدون كابشن.
+   - `--style styles/infographic.json` لفيديو شرح بالرسوم (انظر STYLE.md). والافتراضي talking-head.
    - إذا فشل التفريغ بسبب huggingface: أخبر ثامر بالحل (Settings ← Capabilities) وقدّم نسخة بدون كابشن.
-5. **راجع التفريغ**: اقرأ `work/<name>/transcript.json`. صحّح الكلمات الخاطئة الواضحة (أسماء، مصطلحات إنجليزية)، ثم:
+5. **راجع التفريغ**: اقرأ `work/<name>/transcript.json`. صحّح الكلمات الخاطئة الواضحة (أسماء، مصطلحات إنجليزية، اللهجة)، واختر **كلمة مفتاحية واحدة تقريباً لكل جملة** واكتبها بين نجمتين (`*السكر*`) لتتلوّن. ادمج الكلمات المكسورة (مثل "Ffm" + "Big" ← "FFmpeg") بجعل الأولى تأخذ نهاية الثانية وحذف الثانية. ثم:
    ```bash
    python3 scripts/make_captions.py work/<name>/transcript.json work/<name>/captions.ass
    python3 scripts/render.py work/<name>/cut.mp4 Exports/<name>_edited.mp4 work/<name>/captions.ass
