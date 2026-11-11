@@ -16,3 +16,4 @@ __pycache__/
 hyperframes/node_modules/
 hyperframes/**/renders/
 motion/out/
+hyperframes/**/.hyperframes/
