@@ -18,23 +18,30 @@
     "enabled": true,
     "language": "ar",
     "font": "Tajawal",
-    "font_weight": "ExtraBold",
+    "font_weight": "Bold",
     "font_size": 100,
     "words_per_line": 3,
     "max_line_sec": 1.6,
     "position_from_bottom": 520,
     "primary_color": "#FFFFFF",
-    "highlight_color": "#4C8DFF",
-    "outline_color": "#000000",
+    "highlight_color": "#22C7B8",
+    "outline_color": "#101418",
     "outline": 5,
     "shadow": 2,
     "pop_scale": 112,
     "pop_ms": 120,
     "uppercase_latin": false,
-    "title_size": 74
+    "title_size": 74,
+    "keyword_color": "#22C7B8",
+    "box": false
   },
   "transcribe": {
     "model": "small",
     "beam_size": 5
+  },
+  "brand": {
+    "primary": "#FFFFFF",
+    "accent": "#22C7B8",
+    "end_card_background": "none"
   }
 }

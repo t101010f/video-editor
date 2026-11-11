@@ -1,5 +1,5 @@
 {
-  "_note": "ستايل «إنفوجرافيك + كابشن في مربع» (مأخوذ من فيديو الطبيب الكرتوني). الوصف في style.md — الألوان والخطوط مؤقتة بانتظار اختيار ثامر",
+  "_note": "ستايل «إنفوجرافيك + كابشن في مربع» (مأخوذ من فيديو الطبيب الكرتوني). الوصف في style.md — الألوان والخطوط اختارها ثامر (2026-11-12)",
   "output": {
     "width": 1080,
     "height": 1920,
@@ -25,7 +25,7 @@
     "max_line_sec": 2.0,
     "position_from_bottom": 1000,
     "primary_color": "#FFFFFF",
-    "highlight_color": "#4C8DFF",
+    "highlight_color": "#22C7B8",
     "outline_color": "#000000",
     "outline": 1,
     "shadow": 0,
@@ -33,7 +33,7 @@
     "pop_ms": 120,
     "uppercase_latin": false,
     "mode": "phrase",
-    "keyword_color": "#FFC83D",
+    "keyword_color": "#22C7B8",
     "fade_ms": 150,
     "box": true,
     "box_color": "#0E1E44",
@@ -49,5 +49,10 @@
     "alignment": 8,
     "font_size": 42,
     "margin_top": 150
+  },
+  "brand": {
+    "primary": "#FFFFFF",
+    "accent": "#22C7B8",
+    "end_card_background": "none"
   }
 }

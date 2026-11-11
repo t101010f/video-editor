@@ -1,5 +1,5 @@
 {
-  "_note": "ستايل «متحدث + كابشن هادئ» (مأخوذ من فيديو مستشفى أندلسية). الافتراضي. الوصف في style.md — الألوان والخطوط مؤقتة بانتظار اختيار ثامر",
+  "_note": "ستايل «متحدث + كابشن هادئ» (مأخوذ من فيديو مستشفى أندلسية). الافتراضي. الوصف في style.md — الألوان والخطوط اختارها ثامر (2026-11-12)",
   "output": {
     "width": 1080,
     "height": 1920,
@@ -27,15 +27,15 @@
     "max_line_sec": 1.4,
     "position_from_bottom": 640,
     "primary_color": "#FFFFFF",
-    "highlight_color": "#4C8DFF",
-    "outline_color": "#000000",
+    "highlight_color": "#22C7B8",
+    "outline_color": "#101418",
     "outline": 1.5,
     "shadow": 3,
     "pop_scale": 112,
     "pop_ms": 120,
     "uppercase_latin": false,
     "mode": "phrase",
-    "keyword_color": "#E0313B",
+    "keyword_color": "#22C7B8",
     "fade_ms": 0,
     "box": false,
     "title_size": 74
@@ -49,5 +49,10 @@
     "alignment": 7,
     "font_size": 40,
     "margin_top": 120
+  },
+  "brand": {
+    "primary": "#FFFFFF",
+    "accent": "#22C7B8",
+    "end_card_background": "none"
   }
 }
