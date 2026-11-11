@@ -5,6 +5,7 @@
     python3 scripts/make_captions.py work/transcript.json work/captions.ass
 """
 import json
+import re
 import sys
 from common import load_style
 
@@ -61,6 +62,7 @@ ScaledBorderAndShadow: yes
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Cap,{font},{c['font_size']},{ass_color(c['primary_color'])},&H000000FF&,{outline_col},&H64000000&,0,0,0,0,100,100,0,0,{border_style},{outline},{c['shadow']},2,60,60,{c['position_from_bottom']},-1
+Style: Name,{font},{c.get('title_size', 60)},&H00FFFFFF&,&H000000FF&,&H00000000&,&H78000000&,0,0,0,0,100,100,0,0,1,2,4,3,70,70,{c.get('title_from_bottom', 900)},-1
 Style: Head,{font},{header.get('font_size', 44)},&H00FFFFFF&,&H000000FF&,&H00000000&,&H64000000&,0,0,0,0,100,100,0,0,1,2,1,{header.get('alignment', 9)},70,70,{header.get('margin_top', 110)},-1
 
 [Events]
@@ -74,14 +76,21 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         if c.get("uppercase_latin"):
             t = t.upper()
         # كلمة مفتاحية: تُكتب في التفريغ بين نجمتين *السكر* فتتلوّن دائماً
-        if t.startswith("*") and t.endswith("*") and len(t) > 2:
-            return f"{{\\c{kw}}}{t[1:-1]}{{\\r}}", True
+        m = re.match(r"^\*(.+)\*([.،,؟?!:]*)$", t)
+        if m:
+            return f"{{\\c{kw}}}{m.group(1)}{{\\r}}{m.group(2)}", True
         return t, False
 
     RLM = "\u200f"  # علامة اتجاه يمين←يسار حتى لا تنقلب الجملة إذا فيها كلمة إنجليزية
     lines = []
     if header.get("text") and words:
         lines.append(f"Dialogue: 1,{ts(0)},{ts(words[-1]['end'] + 1)},Head,,0,0,0,,{RLM}{header['text']}")
+    data = json.load(open(src, encoding="utf-8"))
+    for t in data.get("titles", []):  # اسم المتحدث أو عنوان جانبي
+        sub = f"\\N{{\\fs{int(c.get('title_size', 60) * 0.65)}\\c&H00E6E6E6&}}{t['sub']}" if t.get("sub") else ""
+        lines.append(f"Dialogue: 2,{ts(t['start'])},{ts(t['end'])},Name,,0,0,0,,"
+                     f"{{\\fad(200,200)\\move(1040,{out['height'] - c.get('title_from_bottom', 900)},1010,"
+                     f"{out['height'] - c.get('title_from_bottom', 900)},0,300)}}{RLM}{t['text']}{sub}")
     for g in group_words(words, c["words_per_line"], c["max_line_sec"]):
         if mode == "phrase":
             txt = " ".join(word_text(x)[0] for x in g)
