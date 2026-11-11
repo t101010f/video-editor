@@ -73,7 +73,7 @@ def main(src, dst, style_path=None):
         script = f.name
     run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", src,
          "-filter_complex_script", script, "-map", "[v]", "-map", "[a]",
-         "-c:v", "libx264", "-preset", "veryfast", "-crf", "16",
+         "-c:v", "libx264", "-preset", "veryfast", "-crf", "10",  # ملف وسيط: شبه بدون فقد
          "-c:a", "aac", "-b:a", "192k", dst])
 
 
