@@ -16,5 +16,5 @@
 لكي يعمل الكابشن التلقائي: من claude.ai في المتصفح ← Settings ← Capabilities ← أضف `huggingface.co` و `*.hf.co`.
 
 ## الملفات
-- `CLAUDE.md` تعليمات Claude · `STYLE.md` + `style.json` الستايل · `setup.sh` تجهيز الأدوات
+- `CLAUDE.md` تعليمات Claude · `style.md` + `style.json` الستايل · `setup.sh` تجهيز الأدوات
 - `scripts/` المونتاج · `motion/` قوالب Remotion · `fonts/` خط Tajawal (OFL)

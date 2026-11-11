@@ -1,5 +1,5 @@
 {
-  "_note": "ستايل «إنفوجرافيك + كابشن في مربع» (مأخوذ من فيديو الطبيب الكرتوني). الوصف في STYLE.md",
+  "_note": "ستايل «إنفوجرافيك + كابشن في مربع» (مأخوذ من فيديو الطبيب الكرتوني). الوصف في style.md — الألوان والخطوط مؤقتة بانتظار اختيار ثامر",
   "output": {
     "width": 1080,
     "height": 1920,
@@ -11,8 +11,8 @@
   "cut": {
     "enabled": true,
     "silence_db": -35,
-    "min_silence_sec": 0.35,
-    "keep_padding_sec": 0.1,
+    "min_silence_sec": 0.3,
+    "keep_padding_sec": 0.08,
     "punch_in_zoom": 1.0
   },
   "captions": {
@@ -21,8 +21,8 @@
     "font": "Tajawal",
     "font_weight": "Bold",
     "font_size": 66,
-    "words_per_line": 5,
-    "max_line_sec": 2.4,
+    "words_per_line": 4,
+    "max_line_sec": 2.0,
     "position_from_bottom": 1000,
     "primary_color": "#FFFFFF",
     "highlight_color": "#4C8DFF",
@@ -34,7 +34,7 @@
     "uppercase_latin": false,
     "mode": "phrase",
     "keyword_color": "#FFC83D",
-    "fade_ms": 180,
+    "fade_ms": 150,
     "box": true,
     "box_color": "#0E1E44",
     "box_padding": 16,

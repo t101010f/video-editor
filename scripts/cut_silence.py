@@ -41,14 +41,29 @@ def main(src, dst, style_path=None):
     kept = sum(e - s for s, e in segs)
     print(f"المدة الأصلية {total:.1f}ث ← بعد القص {kept:.1f}ث ({len(segs)} مقطع)")
 
-    # زوم قفزة (punch-in): كل مقطع ثاني يقرّب الكادر قليلاً ليخفي القص ويعطي حيوية
+    # زوم قفزة (punch-in) بأسلوب المراجع: الكادر واسع معظم الوقت، وعلى قصّة بعد
+    # zoom_wide_min ثانية ينتقل لقطة قريبة يثبت عليها zoom_hold ثانية تقريباً ثم يرجع واسعاً
     z = float(cfg.get("punch_in_zoom", 1.0))
+    wide_min = float(cfg.get("zoom_wide_min", 8.0))
+    hold = float(cfg.get("zoom_hold", 2.5))
     w, h = video_size(src)
-    # نقص منتصف الكادر ثم نرجّعه لنفس المقاس (concat يشترط مقاساً واحداً)
-    zoom = f",crop=iw/{z}:ih/{z},scale={w}:{h},setsar=1" if z > 1.0 else ",setsar=1"
+    # نقص منتصف الكادر (أعلى قليلاً حيث الوجه) ثم نرجّعه لنفس المقاس (concat يشترط مقاساً واحداً)
+    zoom = (f",crop=iw/{z}:ih/{z}:(iw-iw/{z})/2:(ih-ih/{z})*0.35,scale={w}:{h},setsar=1"
+            if z > 1.0 else ",setsar=1")
+    zoomed, state_t, flags = False, 0.0, []
+    for i, (s, e) in enumerate(segs):
+        if z > 1.0 and i > 0:
+            if not zoomed and state_t >= wide_min:
+                zoomed, state_t = True, 0.0
+            elif zoomed and state_t >= hold:
+                zoomed, state_t = False, 0.0
+        flags.append(zoomed)
+        state_t += e - s
+    if z > 1.0:
+        print(f"لقطات قريبة: {sum(flags)} من {len(segs)} مقطع")
     parts = []
     for i, (s, e) in enumerate(segs):
-        zf = zoom if (i % 2 == 1 and z > 1.0) else ",setsar=1"
+        zf = zoom if flags[i] else ",setsar=1"
         parts.append(f"[0:v]trim={s:.3f}:{e:.3f},setpts=PTS-STARTPTS{zf}[v{i}];"
                      f"[0:a]atrim={s:.3f}:{e:.3f},asetpts=PTS-STARTPTS[a{i}];")
     concat = "".join(f"[v{i}][a{i}]" for i in range(len(segs)))

@@ -1,5 +1,5 @@
 {
-  "_note": "ستايل «متحدث + كابشن هادئ» (مأخوذ من فيديو مستشفى أندلسية). الافتراضي. الوصف في STYLE.md",
+  "_note": "ستايل «متحدث + كابشن هادئ» (مأخوذ من فيديو مستشفى أندلسية). الافتراضي. الوصف في style.md — الألوان والخطوط مؤقتة بانتظار اختيار ثامر",
   "output": {
     "width": 1080,
     "height": 1920,
@@ -11,9 +11,11 @@
   "cut": {
     "enabled": true,
     "silence_db": -35,
-    "min_silence_sec": 0.35,
-    "keep_padding_sec": 0.1,
-    "punch_in_zoom": 1.15
+    "min_silence_sec": 0.3,
+    "keep_padding_sec": 0.08,
+    "punch_in_zoom": 1.25,
+    "zoom_wide_min": 8.0,
+    "zoom_hold": 2.5
   },
   "captions": {
     "enabled": true,
@@ -22,7 +24,7 @@
     "font_weight": "Bold",
     "font_size": 82,
     "words_per_line": 3,
-    "max_line_sec": 1.8,
+    "max_line_sec": 1.4,
     "position_from_bottom": 640,
     "primary_color": "#FFFFFF",
     "highlight_color": "#4C8DFF",
@@ -34,7 +36,7 @@
     "uppercase_latin": false,
     "mode": "phrase",
     "keyword_color": "#E0313B",
-    "fade_ms": 80,
+    "fade_ms": 0,
     "box": false,
     "title_size": 74
   },
