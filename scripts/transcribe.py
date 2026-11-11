@@ -6,6 +6,7 @@
 يحتاج السماح بالدومين huggingface.co (و *.hf.co) لتحميل النموذج أول مرة.
 """
 import json
+import subprocess
 import sys
 from common import load_style
 
@@ -24,7 +25,12 @@ def main(src, dst, style_path=None):
         raise SystemExit(
             "تعذّر تحميل نموذج Whisper. الحل: من claude.ai في المتصفح ← Settings ← Capabilities "
             "أضف الدومينات huggingface.co و *.hf.co ثم ابدأ جلسة جديدة.\n" + str(e)[:300])
-    segments, info = model.transcribe(src, language=lang, word_timestamps=True,
+    # نستخرج الصوت بـ FFmpeg مباشرة (أثبت من مكتبة av التي تتغير إصداراتها)
+    import numpy as np
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", src, "-f", "s16le", "-ac", "1",
+                          "-ar", "16000", "-"], capture_output=True, check=True).stdout
+    audio = np.frombuffer(raw, np.int16).astype(np.float32) / 32768.0
+    segments, info = model.transcribe(audio, language=lang, word_timestamps=True,
                                       beam_size=t.get("beam_size", 5), vad_filter=True)
     words = []
     for seg in segments:
