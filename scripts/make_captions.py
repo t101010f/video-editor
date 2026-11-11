@@ -40,7 +40,13 @@ def main(src, dst, style_path=None):
     style = load_style(style_path)
     c, out = style["captions"], style["output"]
     words = json.load(open(src, encoding="utf-8"))["words"]
-    font = f'{c["font"]} {c.get("font_weight", "")}'.strip()
+    # اسم الخط كما يعرفه libass: "Tajawal" + Bold=-1 للوزن العادي/العريض،
+    # و "Tajawal ExtraBold" / "Tajawal Black" للأوزان الأخرى (الاسم الخاطئ = خط بديل بصمت)
+    weight = c.get("font_weight", "Bold")
+    if weight in ("", "Regular", "Bold"):
+        font, bold = c["font"], (-1 if weight == "Bold" else 0)
+    else:
+        font, bold = f'{c["font"]} {weight}', 0
     hi = ass_color(c["highlight_color"])
     kw = ass_color(c.get("keyword_color", c["highlight_color"]))
     pop, ms = c.get("pop_scale", 110), c.get("pop_ms", 120)
@@ -61,9 +67,9 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Cap,{font},{c['font_size']},{ass_color(c['primary_color'])},&H000000FF&,{outline_col},&H64000000&,0,0,0,0,100,100,0,0,{border_style},{outline},{c['shadow']},2,60,60,{c['position_from_bottom']},-1
-Style: Name,{font},{c.get('title_size', 60)},&H00FFFFFF&,&H000000FF&,&H00000000&,&H78000000&,0,0,0,0,100,100,0,0,1,2,4,3,70,70,{c.get('title_from_bottom', 900)},-1
-Style: Head,{font},{header.get('font_size', 44)},&H00FFFFFF&,&H000000FF&,&H00000000&,&H64000000&,0,0,0,0,100,100,0,0,1,2,1,{header.get('alignment', 9)},70,70,{header.get('margin_top', 110)},-1
+Style: Cap,{font},{c['font_size']},{ass_color(c['primary_color'])},&H000000FF&,{outline_col},&H64000000&,{bold},0,0,0,100,100,0,0,{border_style},{outline},{c['shadow']},2,60,60,{c['position_from_bottom']},-1
+Style: Name,{font},{c.get('title_size', 60)},&H00FFFFFF&,&H000000FF&,&H00000000&,&H78000000&,{bold},0,0,0,100,100,0,0,1,2,4,3,70,70,{c.get('title_from_bottom', 900)},-1
+Style: Head,{font},{header.get('font_size', 44)},&H00FFFFFF&,&H000000FF&,&H00000000&,&H64000000&,{bold},0,0,0,100,100,0,0,1,2,1,{header.get('alignment', 9)},70,70,{header.get('margin_top', 110)},-1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text

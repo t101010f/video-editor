@@ -20,7 +20,7 @@
     "language": "ar",
     "font": "Tajawal",
     "font_weight": "Bold",
-    "font_size": 66,
+    "font_size": 82,
     "words_per_line": 3,
     "max_line_sec": 1.8,
     "position_from_bottom": 640,
@@ -35,7 +35,8 @@
     "mode": "phrase",
     "keyword_color": "#E0313B",
     "fade_ms": 80,
-    "box": false
+    "box": false,
+    "title_size": 74
   },
   "transcribe": {
     "model": "small",
