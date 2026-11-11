@@ -22,8 +22,16 @@ CHROME=$(ls -d /opt/pw-browsers/chromium-*/chrome-linux64/chrome 2>/dev/null | t
 if [ -n "$CHROME" ]; then export REMOTION_CHROME="$CHROME"; ok "Chromium"; else warn "Chromium غير موجود — Remotion سيحاول تحميل متصفح"; fi
 
 # 5) هل نموذج Whisper قابل للتحميل؟ (يحتاج السماح بـ huggingface.co و *.hf.co)
-if curl -s -o /dev/null -m 8 -w "%{http_code}" https://huggingface.co/api/models/Systran/faster-whisper-small | grep -q 200; then
-  ok "الوصول إلى huggingface (الكابشن التلقائي يعمل)"
+# نتحقق من الموقع الرئيسي ومن خوادم التحميل الفعلية (*.hf.co) لأن الملف يُحمَّل منها
+HF_MAIN=$(curl -s -o /dev/null -m 8 -w "%{http_code}" https://huggingface.co/api/models/Systran/faster-whisper-small)
+HF_CDN=0
+for h in cas-bridge.xethub.hf.co cdn-lfs.hf.co us.aws.cdn.hf.co; do
+  c=$(curl -s -o /dev/null -m 8 -w "%{http_code}" "https://$h/" 2>/dev/null); [ "$c" != "000" ] && HF_CDN=1
+done
+if [ "$HF_MAIN" = "200" ] && [ "$HF_CDN" = "1" ]; then
+  ok "الوصول إلى huggingface وخوادم التحميل (الكابشن التلقائي يعمل)"
+elif [ "$HF_MAIN" = "200" ]; then
+  warn "huggingface.co مسموح لكن خوادم التحميل *.hf.co محجوبة ← أضف *.hf.co في Settings ← Capabilities"
 else
   warn "huggingface محجوب ← الكابشن التلقائي لن يعمل. أضف huggingface.co و *.hf.co من claude.ai ← Settings ← Capabilities"
 fi
