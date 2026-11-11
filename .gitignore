@@ -17,3 +17,11 @@ hyperframes/node_modules/
 hyperframes/**/renders/
 motion/out/
 hyperframes/**/.hyperframes/
+
+# محتوى مجلدات العمل لا يُرفع (فقط .gitkeep)
+Raw/*
+Reference/*
+Exports/*
+!Raw/.gitkeep
+!Reference/.gitkeep
+!Exports/.gitkeep
