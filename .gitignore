@@ -13,3 +13,6 @@ motion/node_modules/
 motion/public/*.mp4
 __pycache__/
 .DS_Store
+hyperframes/node_modules/
+hyperframes/**/renders/
+motion/out/

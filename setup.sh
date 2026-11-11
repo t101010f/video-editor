@@ -10,18 +10,28 @@ if command -v ffmpeg >/dev/null; then ok "FFmpeg $(ffmpeg -version | head -1 | c
 else (apt-get install -y -qq ffmpeg >/dev/null 2>&1 && ok "FFmpeg (تم التثبيت)") || warn "FFmpeg غير متوفر"; fi
 
 # 2) Whisper — التفريغ للكابشن + yt-dlp
-pip install -q --break-system-packages faster-whisper yt-dlp >/dev/null 2>&1 && ok "faster-whisper + yt-dlp" || warn "فشل تثبيت faster-whisper"
+# av==16.1.0: الإصدارات الأحدث (19+) لا تتوافق مع faster-whisper (خطأ metadata_errors)
+pip install -q --break-system-packages faster-whisper yt-dlp "av==16.1.0" >/dev/null 2>&1 && ok "faster-whisper + yt-dlp" || warn "فشل تثبيت faster-whisper"
 
 # 3) Remotion — الموشن جرافيك (motion/)
 if command -v node >/dev/null; then
   (cd motion && npm install --silent --no-audit --no-fund >/dev/null 2>&1) && ok "Remotion" || warn "فشل تثبيت Remotion"
 else warn "Node غير موجود — الموشن لن يعمل"; fi
 
-# 4) المتصفح الذي يستخدمه Remotion
-CHROME=$(ls -d /opt/pw-browsers/chromium-*/chrome-linux64/chrome 2>/dev/null | tail -1)
-if [ -n "$CHROME" ]; then export REMOTION_CHROME="$CHROME"; ok "Chromium"; else warn "Chromium غير موجود — Remotion سيحاول تحميل متصفح"; fi
+# 4) Hyperframes — موشن بـ HTML (hyperframes/)
+(cd hyperframes && npm install --silent --no-audit --no-fund >/dev/null 2>&1) && ok "Hyperframes $(cd hyperframes && npx hyperframes --version 2>/dev/null)" || warn "فشل تثبيت Hyperframes"
 
-# 5) هل نموذج Whisper قابل للتحميل؟ (يحتاج السماح بـ huggingface.co و *.hf.co)
+# 5) المتصفح الذي يستخدمه Remotion و Hyperframes (تحميل متصفح جديد محجوب)
+CHROME=$(ls -d /opt/pw-browsers/chromium-*/chrome-linux64/chrome 2>/dev/null | tail -1)
+if [ -n "$CHROME" ]; then
+  ok "Chromium"
+  echo "   للـ Hyperframes: export HYPERFRAMES_BROWSER_PATH=$CHROME HYPERFRAMES_NO_TELEMETRY=1"
+else warn "Chromium غير موجود — Remotion/Hyperframes سيحاولان تحميل متصفح (محجوب غالباً)"; fi
+
+# 6) yt-dlp: يوتيوب وتيك توك محجوبان من هنا — أرفق الفيديو في المحادثة بدلاً من ذلك
+if curl -s -o /dev/null -m 6 https://www.youtube.com; then ok "الوصول إلى يوتيوب (yt-dlp يعمل)"; else warn "يوتيوب محجوب ← yt-dlp مثبت لكن لا يقدر ينزّل. أرفق الفيديوهات مباشرة"; fi
+
+# 7) هل نموذج Whisper قابل للتحميل؟ (يحتاج السماح بـ huggingface.co و *.hf.co)
 # نتحقق من الموقع الرئيسي ومن خوادم التحميل الفعلية (*.hf.co) لأن الملف يُحمَّل منها
 HF_MAIN=$(curl -s -o /dev/null -m 8 -w "%{http_code}" https://huggingface.co/api/models/Systran/faster-whisper-small)
 HF_CDN=0

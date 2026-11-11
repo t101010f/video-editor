@@ -31,8 +31,12 @@ bash setup.sh
 - **FFmpeg**: القص والتصدير وحرق الكابشن.
 - **Whisper** (faster-whisper محلي): التفريغ بتوقيت كل كلمة. يحتاج السماح بـ huggingface.co.
 - **Remotion** (`motion/`): العناوين والموشن جرافيك. يستخدم Chromium الموجود (انظر remotion.config.ts).
-- **yt-dlp**: تنزيل فيديوهات — غالباً محجوب هنا؛ اطلب من ثامر إرفاق الفيديو بدلاً من ذلك.
-- **Hyperframes**: بديل لـ Remotion (HTML ← فيديو)، يُثبَّت عند الحاجة: `npx hyperframes`.
+- **yt-dlp**: مثبت، لكن يوتيوب وتيك توك محجوبان من البيئة السحابية؛ اطلب من ثامر إرفاق الفيديو بدلاً من ذلك.
+- **Hyperframes** (`hyperframes/`): موشن بـ HTML + GSAP ← فيديو. مثال جاهز في `hyperframes/example/` (خط تجوال + RTL). للرندر:
+  ```bash
+  export HYPERFRAMES_BROWSER_PATH=$(ls -d /opt/pw-browsers/chromium-*/chrome-linux64/chrome | tail -1) HYPERFRAMES_NO_TELEMETRY=1
+  cd hyperframes/example && npx hyperframes render -o out.mp4 -w 2
+  ```
 
 ## "منتجلي الفيديو" — المسار الافتراضي
 اتبع مهارة `edit-video`. باختصار:
