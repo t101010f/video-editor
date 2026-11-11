@@ -1,0 +1,15 @@
+# الفيديوهات لا تُرفع إلى GitHub (حد 100MB للملف)
+*.mp4
+*.mov
+*.m4v
+*.mkv
+*.webm
+*.wav
+*.mp3
+*.m4a
+work/
+motion/out/
+motion/node_modules/
+motion/public/*.mp4
+__pycache__/
+.DS_Store
