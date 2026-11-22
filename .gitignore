@@ -25,3 +25,14 @@ Exports/*
 !Raw/.gitkeep
 !Reference/.gitkeep
 !Exports/.gitkeep
+
+# مكتبة المؤثرات الصوتية تنرفع (تبقى بين الجلسات) — التعليق الصوتي لا
+SFX/*
+!SFX/.gitkeep
+!SFX/*.wav
+!SFX/*.mp3
+!SFX/*.ogg
+Voice/*
+!Voice/.gitkeep
+hyperframes/**/node_modules/
+render.log

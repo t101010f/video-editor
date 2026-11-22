@@ -46,5 +46,6 @@ else
   warn "huggingface محجوب ← الكابشن التلقائي لن يعمل. أضف huggingface.co و *.hf.co من claude.ai ← Settings ← Capabilities"
 fi
 
-mkdir -p Raw Reference Exports work
+mkdir -p Raw Reference Exports work SFX Voice
+echo "   مؤثرات صوتية في SFX/: $(ls SFX 2>/dev/null | grep -vc '^\.gitkeep$') ملف"
 echo "— جاهز —"

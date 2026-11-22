@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="assets/vendor/gsap.min.js"></script>
+<style>
+@font-face{font-family:"Cairo";src:url(assets/fonts/cairo-arabic-900-normal.woff2) format("woff2");font-weight:900}
+@font-face{font-family:"Tajawal";src:url(assets/fonts/Tajawal-Bold.ttf) format("truetype");font-weight:700}
+:root{--ground:#06121f;--accent:#2aa8ff;--ink:#fff}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground)}
+#root{width:100%;height:100%;position:relative;font-family:"Tajawal";color:var(--ink)}
+.c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 90px}
+h1{font-family:"Cairo";font-weight:900;font-size:120px;line-height:1.25}
+p{font-size:60px;margin-top:40px;color:#cfe8ff}
+.bar{width:0;height:14px;background:var(--accent);border-radius:7px;margin-top:50px}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="6" data-width="1080" data-height="1920">
+  <div id="s1" class="c clip" data-start="0" data-duration="6" data-track-index="0">
+    <h1 id="t1">أبو مجود جاهز</h1>
+    <div id="bar" class="bar"></div>
+    <p id="p1">استوديو الموشن جرافيك بالذكاء الاصطناعي</p>
+  </div>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+tl.fromTo("#t1",{opacity:0,y:80,scale:.9},{opacity:1,y:0,scale:1,duration:.8,ease:"power4.out"},.2)
+  .to("#bar",{width:600,duration:.7,ease:"power3.inOut"},.8)
+  .fromTo("#p1",{opacity:0,y:30},{opacity:1,y:0,duration:.6,ease:"power2.out"},1.2)
+  .to("#t1",{color:"#2aa8ff",duration:.4},2.5)
+  .to("#s1",{opacity:0,scale:1.05,duration:.6,ease:"power2.in"},5.3);
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>
