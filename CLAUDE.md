@@ -49,8 +49,9 @@ bash setup.sh
 | `work/` | ملفات وسيطة (تفريغ، كابشن، قص) |
 | `scripts/` | سكربتات المونتاج (Python + FFmpeg) |
 | `motion/` | قوالب Remotion للموشن جرافيك |
-| `fonts/` | الخطوط العربية Tajawal و Cairo (للكابشن والموشن) |
-| `SFX/` | مكتبة المؤثرات الصوتية (whoosh, impact, click...). **تنرفع على GitHub** عشان تبقى. أستخدم منها أول |
+| `fonts/` | الخطوط العربية Tajawal و Cairo و thmanyah (للكابشن والموشن) |
+| `SFX/` | مكتبة المؤثرات الصوتية (126 مؤثر في مجلدات: whoosh و impact و riser و ui و foley و fire). الفهرس في `SFX/index.md`. **تنرفع على GitHub** عشان تبقى. أستخدم منها أول |
+| `styles/motion/` | ستايلات الموشن المرجعية (`references.md`) وبرومبت "تحريري أسود وأحمر" الجاهز |
 | `Voice/` | التعليق الصوتي للموشن (غالباً من ElevenLabs). ما ينرفع |
 | `hyperframes/template/` | قالب موشن عربي جاهز (gsap محلي + Cairo/Tajawal + RTL). كل فيديو موشن جديد يبدأ بنسخة منه |
 

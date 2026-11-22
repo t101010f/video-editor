@@ -28,10 +28,12 @@ Exports/*
 
 # مكتبة المؤثرات الصوتية تنرفع (تبقى بين الجلسات) — التعليق الصوتي لا
 SFX/*
+!SFX/*/
 !SFX/.gitkeep
-!SFX/*.wav
-!SFX/*.mp3
-!SFX/*.ogg
+!SFX/**/*.wav
+!SFX/index.md
+!SFX/**/*.mp3
+!SFX/**/*.ogg
 Voice/*
 !Voice/.gitkeep
 hyperframes/**/node_modules/
