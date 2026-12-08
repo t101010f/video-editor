@@ -114,7 +114,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--clips', nargs='+', required=True); ap.add_argument('--music', required=True)
     ap.add_argument('-o', '--out', default=str(ROOT/'Exports/football_player.mp4'))
-    ap.add_argument('--name', default=''); ap.add_argument('--start', type=float, default=0)
+    ap.add_argument('--name', default=''); ap.add_argument('--mark', default='', help='حقوق صغيرة تحت الكرت بتدرّج متحرك أسود ← أحمر دموي')
+    ap.add_argument('--start', type=float, default=0)
     ap.add_argument('--max', type=float, default=60); ap.add_argument('--beats-slow', type=int, default=4)
     ap.add_argument('--beats-fast', type=int, default=1); ap.add_argument('--order', default='given')
     ap.add_argument('--preview', action='store_true', help='معاينة 540×960')
@@ -142,6 +143,30 @@ def main():
         d.text(((W-(bb[2]-bb[0]))/2 - bb[0], 40), a.name, font=font, fill=255,
                direction='rtl' if any('؀' <= ch <= 'ۿ' for ch in a.name) else None)
         name_layer = np.asarray(im).astype(np.float32)/255
+    mark = None
+    if a.mark:
+        from PIL import Image, ImageDraw, ImageFont
+        mf = ImageFont.truetype(str(ROOT/'fonts/Tajawal-ExtraBold.ttf'), 46, layout_engine=ImageFont.Layout.RAQM)
+        im = Image.new('L', (W, 110), 0); d = ImageDraw.Draw(im)
+        bb = d.textbbox((0, 0), a.mark, font=mf); tw = bb[2]-bb[0]
+        d.text(((W-tw)/2 - bb[0], 30), a.mark, font=mf, fill=255)
+        ma = np.asarray(im).astype(np.float32)/255
+        edge = np.clip(cv2.dilate(ma, np.ones((5, 5), np.uint8)) - ma, 0, 1)       # حد رفيع يبيّن الجزء الأسود
+        glow = cv2.GaussianBlur(ma, (0, 0), 7)
+        mark = dict(a=ma, edge=edge, glow=glow, x0=(W-tw)/2, tw=max(tw, 1), y=CY+CH+34)
+    BLACK = np.array([10, 10, 12], np.float32); BLOOD = np.array([8, 8, 138], np.float32)   # BGR: أحمر دموي #8A0808
+    def draw_mark(out, t):
+        m = mark; h = m['a'].shape[0]; y = m['y']
+        xs = (np.arange(W, dtype=np.float32) - m['x0'])/m['tw']
+        k = 0.5 + 0.5*np.sin(2*np.pi*(xs*0.9 - t/2.4))                              # تدرّج يتحرك عبر الكلمة
+        k = (k**1.6)[None, :, None]
+        col = BLACK*(1-k) + BLOOD*k
+        reg = out[y:y+h]
+        g = m['glow'][..., None]*k*0.55
+        reg = reg*(1-g) + BLOOD*g
+        e = m['edge'][..., None]*0.35; reg = reg*(1-e) + np.array([45, 40, 48], np.float32)*e
+        al = m['a'][..., None]; reg = reg*(1-al) + col*al
+        out[y:y+h] = reg
     rng = np.random.default_rng(3)
 
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
@@ -183,6 +208,7 @@ def main():
             out[CY:CY+CH] = out[CY:CY+CH]*(1-MASK) + img*MASK
             if name_layer is not None:
                 y = CY + CH + 40; out[y:y+140] = out[y:y+140]*(1-name_layer[..., None]*.9) + 235*name_layer[..., None]*.9
+            if mark is not None: draw_mark(out, (int(round(t0*FPS)) + k)/FPS)
             ff.stdin.write(np.clip(out, 0, 255).astype(np.uint8).tobytes())
         cap.release()
         print(f'  لقطة {ci+1}/{len(cuts)} {"⚡" if fast else ""} {dur:.2f}ث', flush=True)
