@@ -146,27 +146,49 @@ def main():
     mark = None
     if a.mark:
         from PIL import Image, ImageDraw, ImageFont
-        mf = ImageFont.truetype(str(ROOT/'fonts/Tajawal-ExtraBold.ttf'), 46, layout_engine=ImageFont.Layout.RAQM)
-        im = Image.new('L', (W, 110), 0); d = ImageDraw.Draw(im)
-        bb = d.textbbox((0, 0), a.mark, font=mf); tw = bb[2]-bb[0]
-        d.text(((W-tw)/2 - bb[0], 30), a.mark, font=mf, fill=255)
+        mf = ImageFont.truetype(str(ROOT/'fonts/Tajawal-ExtraBold.ttf'), 44, layout_engine=ImageFont.Layout.RAQM)
+        RW_, RH_ = 440, 190                               # منطقة الكتابة + لهب فوقها
+        im = Image.new('L', (RW_, RH_), 0); d = ImageDraw.Draw(im)
+        bb = d.textbbox((0, 0), a.mark, font=mf); tw = bb[2]-bb[0]; th = bb[3]-bb[1]
+        d.text(((RW_-tw)/2 - bb[0], RH_ - th - 22 - bb[1]), a.mark, font=mf, fill=255)
         ma = np.asarray(im).astype(np.float32)/255
-        edge = np.clip(cv2.dilate(ma, np.ones((5, 5), np.uint8)) - ma, 0, 1)       # حد رفيع يبيّن الجزء الأسود
-        glow = cv2.GaussianBlur(ma, (0, 0), 7)
-        mark = dict(a=ma, edge=edge, glow=glow, x0=(W-tw)/2, tw=max(tw, 1), y=CY+CH+34)
-    BLACK = np.array([10, 10, 12], np.float32); BLOOD = np.array([8, 8, 138], np.float32)   # BGR: أحمر دموي #8A0808
+        edge = np.clip(cv2.dilate(ma, np.ones((5, 5), np.uint8)) - ma, 0, 1)
+        g0 = np.random.default_rng(9).random((RH_*3//6 + 40, RW_//6 + 4)).astype(np.float32)
+        noise_tile = cv2.resize(g0, (g0.shape[1]*6, g0.shape[0]*12), interpolation=cv2.INTER_CUBIC)
+        g1 = np.random.default_rng(10).random((RH_*3//3 + 60, RW_//3 + 4)).astype(np.float32)
+        noise_tile2 = cv2.resize(g1, (g1.shape[1]*3, g1.shape[0]*6), interpolation=cv2.INTER_CUBIC)
+        mark = dict(a=ma, edge=edge, x=(W-RW_)//2, y=CY+CH-RH_-26, w=RW_, h=RH_, tx0=(RW_-tw)/2, tw=max(tw, 1),
+                    n1=noise_tile, n2=noise_tile2)
+    BLACK = np.array([10, 10, 12], np.float32); BLOOD = np.array([8, 8, 138], np.float32)   # BGR: أحمر دموي
+    FIRE = np.array([[0, 0, 0], [6, 6, 110], [10, 30, 200], [30, 120, 255], [140, 220, 255]], np.float32)  # BGR
+    def fire_col(v):
+        v = np.clip(v, 0, 1)*(len(FIRE)-1); i = np.minimum(v.astype(int), len(FIRE)-2); f = (v - i)[..., None]
+        return FIRE[i]*(1-f) + FIRE[i+1]*f
     def draw_mark(out, t):
-        m = mark; h = m['a'].shape[0]; y = m['y']
-        xs = (np.arange(W, dtype=np.float32) - m['x0'])/m['tw']
-        k = 0.5 + 0.5*np.sin(2*np.pi*(xs*0.9 - t/2.4))                              # تدرّج يتحرك عبر الكلمة
-        k = (k**1.6)[None, :, None]
-        col = BLACK*(1-k) + BLOOD*k
-        reg = out[y:y+h]
-        g = m['glow'][..., None]*k*0.55
-        reg = reg*(1-g) + BLOOD*g
-        e = m['edge'][..., None]*0.35; reg = reg*(1-e) + np.array([45, 40, 48], np.float32)*e
+        m = mark; h, w = m['h'], m['w']; x, y = m['x'], m['y']
+        reg = out[y:y+h, x:x+w]
+        # --- لهب يطلع من الحروف
+        sc1 = int(t*90) % (m['n1'].shape[0] - h); sc2 = int(t*150) % (m['n2'].shape[0] - h)
+        n = 0.6*m['n1'][sc1:sc1+h, :w] + 0.4*m['n2'][sc2:sc2+h, :w]
+        src = cv2.GaussianBlur(m['a'], (0, 0), 2.5)
+        heat = src.copy()
+        for k in range(2, 96, 3):                          # الحرارة تطلع لفوق وتضعف
+            sh = np.zeros_like(src); sh[:-k] = src[k:]
+            heat = np.maximum(heat, sh*np.exp(-k/42))
+        nn = np.clip((n - .5)*2.2 + .5, 0, 1)
+        flame = np.clip((heat - (1 - nn)*0.55)*3.2, 0, 1)    # ألسنة لهب متقطعة حسب الضوضاء
+        flame = cv2.GaussianBlur(flame, (0, 0), 1.2)
+        fc = fire_col(flame)
+        sh_ = cv2.GaussianBlur(m['a'], (0, 0), 4)[..., None]*0.55   # ظل خفيف للقراءة
+        reg = reg*(1 - sh_)
+        reg = 255 - (255 - reg)*(1 - fc/255*np.clip(flame*1.6, 0, 1)[..., None]) + fc*0.35*flame[..., None]
+        # --- لون الكلمة: تدرّج يتحرك أسود ← أحمر دموي
+        xs = (np.arange(w, dtype=np.float32) - m['tx0'])/m['tw']
+        kk = (0.5 + 0.5*np.sin(2*np.pi*(xs*0.9 - t/2.0)))**1.4
+        col = BLACK*(1-kk[None, :, None]) + BLOOD*kk[None, :, None]
+        e = m['edge'][..., None]*0.6; reg = reg*(1-e) + np.array([20, 30, 120], np.float32)*e
         al = m['a'][..., None]; reg = reg*(1-al) + col*al
-        out[y:y+h] = reg
+        out[y:y+h, x:x+w] = np.clip(reg, 0, 255)
     rng = np.random.default_rng(3)
 
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
