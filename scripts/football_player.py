@@ -49,7 +49,7 @@ def beat_grid(x, sr, hop=512):
     energy = np.interp(beats, t, np.convolve(e, np.ones(int(sr/hop))/int(sr/hop), 'same'))
     return beats, period, energy
 
-def plan_cuts(beats, energy, n_clips, max_dur, slow, fast):
+def plan_cuts(beats, energy, n_clips, max_dur, slow, fast, clip_lens=None):
     """يرجع قائمة (بداية، نهاية، سريع؟) بعدد اللقطات المتاحة."""
     es = np.convolve(energy, np.ones(5)/5, 'same')            # مناطق القوة المتصلة في الأغنية
     hi = np.percentile(es, 72)
@@ -57,6 +57,9 @@ def plan_cuts(beats, energy, n_clips, max_dur, slow, fast):
     while b < len(beats)-1 and len(cuts) < n_clips:
         is_fast = es[b] >= hi and b > 4
         k = fast if is_fast else (slow + 1 if b == 0 else slow)
+        if clip_lens is not None and len(beats) > 1:        # لقطة قصيرة: لا نمطّها أكثر من النصف
+            per = beats[1] - beats[0]
+            k = max(1, min(k, int(clip_lens[len(cuts)]/0.55/per)))
         e = min(b + k, len(beats)-1)
         if beats[e] > max_dur: break
         cuts.append((beats[b] if b else 0.0, beats[e], is_fast)); b = e
@@ -122,7 +125,10 @@ def main():
 
     x, sr = load_audio(a.music, a.start)
     beats, period, energy = beat_grid(x, sr)
-    cuts = plan_cuts(beats, energy, len(clips), a.max, a.beats_slow, a.beats_fast)
+    lens = []
+    for cp in clips:
+        cp_ = cv2.VideoCapture(cp); lens.append(cp_.get(cv2.CAP_PROP_FRAME_COUNT)/(cp_.get(cv2.CAP_PROP_FPS) or 30)); cp_.release()
+    cuts = plan_cuts(beats, energy, len(clips), a.max, a.beats_slow, a.beats_fast, lens)
     total = cuts[-1][1]
     print(f'الإيقاع {60/period:.0f} BPM — {len(cuts)} لقطة — {total:.1f} ث')
 
