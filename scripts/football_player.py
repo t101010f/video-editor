@@ -169,23 +169,29 @@ def main():
         reg = out[y:y+h, x:x+w]
         # --- لهب يطلع من الحروف
         sc1 = int(t*90) % (m['n1'].shape[0] - h); sc2 = int(t*150) % (m['n2'].shape[0] - h)
-        n = 0.6*m['n1'][sc1:sc1+h, :w] + 0.4*m['n2'][sc2:sc2+h, :w]
+        dx = int(t*70)
+        n = 0.6*np.roll(m['n1'][sc1:sc1+h, :w], -dx, axis=1) + 0.4*np.roll(m['n2'][sc2:sc2+h, :w], -dx*2, axis=1)
+        # جبهة النار تمشي على الكلمة من اليسار لليمين وتعيد
+        P = 2.6; pos = -0.25 + 1.5*((t % P)/P)
+        xs = (np.arange(w, dtype=np.float32) - m['tx0'])/m['tw']
+        band = np.exp(-((xs - pos)/0.22)**2)
+        trail = np.where(xs < pos, np.exp(-(pos - xs)/0.7), 0)
+        kk = np.clip(np.maximum(band, trail), 0, 1)
         src = cv2.GaussianBlur(m['a'], (0, 0), 2.5)
         heat = src.copy()
         for k in range(2, 96, 3):                          # الحرارة تطلع لفوق وتضعف
             sh = np.zeros_like(src); sh[:-k] = src[k:]
             heat = np.maximum(heat, sh*np.exp(-k/42))
         nn = np.clip((n - .5)*2.2 + .5, 0, 1)
-        flame = np.clip((heat - (1 - nn)*0.55)*3.2, 0, 1)    # ألسنة لهب متقطعة حسب الضوضاء
-        flame = cv2.GaussianBlur(flame, (0, 0), 1.2)
+        flame = np.clip((heat - (1 - nn)*0.5)*3.6, 0, 1)    # ألسنة لهب متقطعة حسب الضوضاء
+        flame = cv2.GaussianBlur(flame, (0, 0), 1.2)*(0.06 + 0.94*band)[None, :]
         fc = fire_col(flame)
         sh_ = cv2.GaussianBlur(m['a'], (0, 0), 4)[..., None]*0.55   # ظل خفيف للقراءة
         reg = reg*(1 - sh_)
         reg = 255 - (255 - reg)*(1 - fc/255*np.clip(flame*1.6, 0, 1)[..., None]) + fc*0.35*flame[..., None]
         # --- لون الكلمة: تدرّج يتحرك أسود ← أحمر دموي
-        xs = (np.arange(w, dtype=np.float32) - m['tx0'])/m['tw']
-        kk = (0.5 + 0.5*np.sin(2*np.pi*(xs*0.9 - t/2.0)))**1.4
-        col = BLACK*(1-kk[None, :, None]) + BLOOD*kk[None, :, None]
+        hot = band[None, :, None]*np.array([30, 90, 255], np.float32)   # الحرف تحت النار يتوهج
+        col = BLACK*(1-kk[None, :, None]) + BLOOD*kk[None, :, None] + hot*0.55
         e = m['edge'][..., None]*0.6; reg = reg*(1-e) + np.array([20, 30, 120], np.float32)*e
         al = m['a'][..., None]; reg = reg*(1-al) + col*al
         out[y:y+h, x:x+w] = np.clip(reg, 0, 255)
