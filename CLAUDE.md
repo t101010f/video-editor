@@ -16,6 +16,7 @@
 | اختيار أو تنفيذ ستايل من الأنماط العشرة (بلوتر، سبورة، طباشير، ستيك مان، أيزومتري، 2.5D، بيانات، خريطة، إعلان منتج، دودل) | `motion-styles-ar` |
 | "سوّ موشن مثل هذا المقطع" أو برومبت جاهز | `style-to-prompt` |
 | "كتابة حرق على الخشب" (حرفين ♥ على القلب الخشبي) | `wood-burn-writing` |
+| "تصميم لكرة القدم للاعب" (إديت لاعب على إيقاع أغنية) | `football-player-edit` |
 | تعلّم ستايل المونتاج من مراجع | `learn-style` |
 | تفاصيل HyperFrames ومكوّناته الـ 450 والوسائط | `hyperframes`، `hyperframes-registry`، `hyperframes-cli`، `media-use` |
 | Remotion | `remotion-*` |
