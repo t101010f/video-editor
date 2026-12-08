@@ -146,8 +146,8 @@ def main():
     mark = None
     if a.mark:
         from PIL import Image, ImageDraw, ImageFont
-        mf = ImageFont.truetype(str(ROOT/'fonts/Tajawal-ExtraBold.ttf'), 44, layout_engine=ImageFont.Layout.RAQM)
-        RW_, RH_ = 440, 190                               # منطقة الكتابة + لهب فوقها
+        mf = ImageFont.truetype(str(ROOT/'fonts/Tajawal-ExtraBold.ttf'), 58, layout_engine=ImageFont.Layout.RAQM)
+        RW_, RH_ = 560, 220                               # منطقة الكتابة + لهب فوقها
         im = Image.new('L', (RW_, RH_), 0); d = ImageDraw.Draw(im)
         bb = d.textbbox((0, 0), a.mark, font=mf); tw = bb[2]-bb[0]; th = bb[3]-bb[1]
         d.text(((RW_-tw)/2 - bb[0], RH_ - th - 22 - bb[1]), a.mark, font=mf, fill=255)
