@@ -18,6 +18,7 @@
 | "كتابة حرق على الخشب" (حرفين ♥ على القلب الخشبي) | `wood-burn-writing` |
 | "تصميم لكرة القدم للاعب" (إديت لاعب على إيقاع أغنية) | `football-player-edit` |
 | تعلّم ستايل المونتاج من مراجع | `learn-style` |
+| فيديوهات شرح نظام انتظار العيادات (الرئيسية، العيادات، المستخدمين، عداد الانتظار) | `templates/app-tutorial/README.md` |
 | تفاصيل HyperFrames ومكوّناته الـ 450 والوسائط | `hyperframes`، `hyperframes-registry`، `hyperframes-cli`، `media-use` |
 | Remotion | `remotion-*` |
 
